@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import pdfplumber
+from docx import Document
 
 DATA_DIR = Path("data")
 OUTPUT_FILE = DATA_DIR / "processed" / "pages.json"
@@ -22,15 +23,38 @@ def extract_pdf(path: Path, doc_type:str) -> list[dict]:
             })        
     return pages
 
+def extract_docx(path: Path, doc_type: str) -> list[dict]:
+    """Read one Word file. Word has no fixed pages, so it becomes one record."""
+    doc = Document(path)
+    text = "\n".join(p.text for p in doc.paragraphs if p.text.strip())
+    tables = [
+        [[cell.text for cell in row.cells] for row in table.rows]
+        for table in doc.tables
+    ]
+    return [{
+        "doc_type": doc_type,
+        "file_name": path.name,
+        "page": None,
+        "text": text,
+        "tables": tables,
+    }]
+
 def main():
     all_pages = []
     for source_name, folder in SOURCES.items():
-        for pdf_path in folder.glob("*.pdf"):
-            pages = extract_pdf(pdf_path, source_name)
+        files = sorted(list(folder.glob("*")))
+        for file_path in files:
+            if file_path.suffix.lower() == ".pdf":
+                pages = extract_pdf(file_path, source_name)
+            elif file_path.suffix.lower() == ".docx":
+                pages = extract_docx(file_path, source_name)
+            else:
+                continue
             empty = sum(1 for p in pages if not p["text"].strip())
             tables = sum(len(p["tables"]) for p in pages)
-            print(f"Processed {pdf_path.name}: {empty} empty pages, {tables} tables")
+            print(f"Processed {file_path.name}: {empty} empty pages, {tables} tables")
             all_pages.extend(pages)
+
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_FILE.write_text(json.dumps(all_pages, indent=2, ensure_ascii=False))
