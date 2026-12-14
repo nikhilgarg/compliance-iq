@@ -51,6 +51,7 @@ langchain-chroma==1.2.0
 langchain-core==1.8.5
 langchain-openai==1.8.5
 langchain-protocol==0.0.22
+langchain-text-splitters==1.2.0
 langfuse==5.2.0
 langgraph==1.2.24
 langgraph-checkpoint==4.3.2
