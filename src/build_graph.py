@@ -5,6 +5,8 @@
 # Regulation will point to Requirements and Requirements will point to Policy Documents
 
 # import from networkx to build the graph
+import argparse
+
 import networkx as nx
 import json
 import matplotlib.pyplot as plt
@@ -85,7 +87,8 @@ def compute_score(compliance_graph):
         "by_category": by_category,
         "by_regulation": by_regulation
     }
-if __name__ == "__main__":
+
+def main():
     compliance_graph = build_graph()
     # print("Nodes in the compliance graph:")
     # print(compliance_graph.nodes(data=True))
@@ -111,3 +114,5 @@ if __name__ == "__main__":
     print(f"Number of gaps: {len(gaps)}")
     print(f"Number of mandatory requirements from gaps: {len(mandatory)}") 
     # plt.show()
+if __name__ == "__main__":
+    main()
