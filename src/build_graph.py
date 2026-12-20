@@ -95,7 +95,7 @@ def main():
     # print("\nEdges in the compliance graph:")
     # print(compliance_graph.edges())
     # print("\nCompliance graph visualization:")
-    nx.draw(compliance_graph, with_labels=True, node_size=2000, node_color="lightblue", font_size=10)
+    # nx.draw(compliance_graph, with_labels=True, node_size=2000, node_color="lightblue", font_size=10)
 
     scores = compute_score(compliance_graph)
     print(f"\nTotal overall score: {scores['overall']}")
